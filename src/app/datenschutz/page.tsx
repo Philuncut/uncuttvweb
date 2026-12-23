@@ -130,8 +130,7 @@ export default function DatenschutzPage() {
               Wir verwenden das Double-Opt-in-Verfahren: Nach der Eingabe Ihrer
               Adresse erhalten Sie eine E-Mail mit einem Bestätigungslink. Erst
               wenn Sie die Anmeldung über diesen Link bestätigen, erhalten Sie
-              den Newsletter; bis dahin ist Ihre Adresse nur als offene
-              Anmeldung gespeichert. Zum Nachweis der Einwilligung
+              den Newsletter; bis dahin ist Ihre Adresse nur als offene Anmeldung gespeichert. Bestätigen Sie nicht, löschen wir die offene Anmeldung nach 30 Tagen automatisch. Zum Nachweis der Einwilligung
               protokollieren wir den Zeitpunkt der Anmeldung und der
               Bestätigung, die gekürzte IP-Adresse, die Browserkennung und die
               Seite, über die Sie sich angemeldet haben.
@@ -154,8 +153,7 @@ export default function DatenschutzPage() {
               Wir messen nicht, ob Sie einen Newsletter öffnen. Klicks auf
               Links im Newsletter zählen wir nur je Ausgabe und ohne Bezug zu
               Ihrer Person. Nach der Abmeldung erhalten Sie keinen Newsletter
-              mehr; Ihre Adresse bleibt mit dem Zeitpunkt der Abmeldung
-              gesperrt gespeichert, damit sie nicht erneut angeschrieben wird.
+              mehr. Gespeichert bleibt dann nur Ihre Adresse mit einem Sperrvermerk, damit wir Ihnen nicht erneut etwas zusenden (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse).
             </p>
             <p className="mt-2">
               Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung).
