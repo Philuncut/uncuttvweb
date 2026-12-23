@@ -23,9 +23,58 @@
  * angefasst: für eine Adresse, die es schon gibt, schickt Ghost statt der
  * Anmelde- eine Anmeldelink-Mail und legt nichts neu an; member.added
  * feuert dann nicht, also auch keine zweite Willkommensmail.
+ *
+ * UMSTELLUNG AUF DEN EIGENEN NEWSLETTER-DIENST (news.uncuttv.at):
+ * NEWSLETTER_ANBIETER wählt den Weg. "ghost" (Standard, auch wenn die
+ * Variable fehlt) ist alles oben Beschriebene. "uncuttv" schickt die
+ * Anmeldung stattdessen an den eigenen Dienst: der verschickt die
+ * Bestätigungsmail selbst und nach der Bestätigung die Willkommensmail.
+ * Der Schalter bleibt bis zum Tag des Ghost-Imports auf "ghost", sonst
+ * landen Anmeldungen in zwei Listen.
+ *
+ * Der Dienst bekommt die Anfrage von unserem Server, nicht vom Besucher.
+ * Damit seine Grenze je IP trotzdem den Besucher zählt, reichen wir dessen
+ * IP in X-Newsletter-Besucher-IP weiter; der Dienst glaubt ihr nur zusammen
+ * mit NEWSLETTER_WEBSITE_KEY.
  */
 
-export type NewsletterOutcome = "sent" | "invalid" | "unavailable" | "not_configured";
+export type NewsletterOutcome =
+  | "sent"
+  | "invalid"
+  | "rate_limited"
+  | "unavailable"
+  | "not_configured";
+
+/** Woher eine Anmeldung kam. Der Dienst speichert die Kennung als Quelle. */
+export const NEWSLETTER_QUELLEN = [
+  "shop-footer",
+  "shop-banner",
+  "shop-warenkorb",
+  "shop-kasse",
+] as const;
+export type NewsletterQuelle = (typeof NEWSLETTER_QUELLEN)[number];
+export const NEWSLETTER_QUELLE_STANDARD: NewsletterQuelle = "shop-footer";
+
+/** Nur Kennungen aus der Liste; alles andere wird zum Standard. */
+export function newsletterQuelle(raw: unknown): NewsletterQuelle {
+  return (NEWSLETTER_QUELLEN as readonly unknown[]).includes(raw)
+    ? (raw as NewsletterQuelle)
+    : NEWSLETTER_QUELLE_STANDARD;
+}
+
+export type NewsletterAnbieter = "ghost" | "uncuttv";
+
+/** "uncuttv" nur bei genau diesem Wert; alles andere heißt Ghost. */
+export function newsletterAnbieter(): NewsletterAnbieter {
+  return process.env.NEWSLETTER_ANBIETER?.trim().toLowerCase() === "uncuttv"
+    ? "uncuttv"
+    : "ghost";
+}
+
+export type NewsletterOptionen = {
+  sprache?: "de" | "en";
+  quelle?: NewsletterQuelle;
+};
 
 /** Label in Ghost, damit sichtbar bleibt, woher eine Anmeldung kam. */
 export const NEWSLETTER_LABEL = "shop-subscriber";
@@ -51,12 +100,58 @@ async function integrityToken(base: string): Promise<string | null> {
   }
 }
 
+/** Anmeldung beim eigenen Newsletter-Dienst (POST /newsletter/anmelden). */
+async function signupBeimDienst(
+  email: string,
+  ip: string | null,
+  optionen: NewsletterOptionen
+): Promise<NewsletterOutcome> {
+  const base = (process.env.NEWSLETTER_API_URL?.trim() || "https://news.uncuttv.at").replace(/\/+$/, "");
+  const key = process.env.NEWSLETTER_WEBSITE_KEY?.trim();
+  if (!key) return "not_configured";
+
+  let res: Response;
+  try {
+    res = await fetch(`${base}/newsletter/anmelden`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Newsletter-Website-Key": key,
+        ...(ip ? { "X-Newsletter-Besucher-IP": ip } : {}),
+      },
+      body: JSON.stringify({
+        email,
+        sprache: optionen.sprache === "en" ? "en" : "de",
+        quelle: optionen.quelle ?? NEWSLETTER_QUELLE_STANDARD,
+        // Das Honeypot-Feld des Dienstes. Unsere Route hat es schon geprüft.
+        website: "",
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch (err) {
+    console.error("[Newsletter] Dienst nicht erreichbar:", err instanceof Error ? err.message : err);
+    return "unavailable";
+  }
+
+  if (res.ok) return "sent";
+  if (res.status === 400) return "invalid";
+  if (res.status === 429) return "rate_limited";
+  console.error("[Newsletter] Dienst antwortet", res.status);
+  return "unavailable";
+}
+
 export async function requestNewsletterSignup(
   rawEmail: unknown,
-  ip: string | null
+  ip: string | null,
+  optionen: NewsletterOptionen = {}
 ): Promise<NewsletterOutcome> {
   const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
   if (!EMAIL.test(email) || email.length > 254) return "invalid";
+
+  if (newsletterAnbieter() === "uncuttv") {
+    return signupBeimDienst(email, ip, optionen);
+  }
 
   const base = process.env.GHOST_API_URL?.replace(/\/+$/, "");
   if (!base) return "not_configured";

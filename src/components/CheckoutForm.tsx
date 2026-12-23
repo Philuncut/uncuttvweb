@@ -4072,7 +4072,7 @@ function CheckoutInner() {
                 void fetch("/api/newsletter/subscribe", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ email: email.trim() }),
+                  body: JSON.stringify({ email: email.trim(), language, quelle: "shop-kasse" }),
                 })
                   .then((r) => r.json())
                   .then((data) => {

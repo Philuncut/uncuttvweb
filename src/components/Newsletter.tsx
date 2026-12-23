@@ -50,7 +50,7 @@ export default function Newsletter() {
         const res = await fetch("/api/newsletter/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, website }),
+          body: JSON.stringify({ email, website, language, quelle: "shop-footer" }),
         });
 
         let data: {

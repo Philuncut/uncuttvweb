@@ -183,7 +183,7 @@ export default function CartDrawer() {
         const res = await fetch("/api/newsletter/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: newsletterEmail.trim() }),
+          body: JSON.stringify({ email: newsletterEmail.trim(), language, quelle: "shop-warenkorb" }),
         });
         const data = await res.json();
         if (data.success) couponCode = "WELCOME10";
@@ -201,7 +201,7 @@ export default function CartDrawer() {
     window.location.href = couponCode
       ? `/checkout?coupon=${encodeURIComponent(couponCode)}`
       : "/checkout";
-  }, [closeDrawer, isB2B, newsletter, newsletterEmail, coupon]);
+  }, [closeDrawer, isB2B, newsletter, newsletterEmail, coupon, language]);
 
   const discountDisplay = coupon
     ? coupon.displayLabel ||

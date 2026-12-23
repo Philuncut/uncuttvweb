@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { getCartPersistAuth } from "@/lib/cart-persist-auth";
-import { requestNewsletterSignup } from "@/lib/newsletter";
+import { newsletterAnbieter, newsletterQuelle, requestNewsletterSignup } from "@/lib/newsletter";
 import { setNewsletterSubscribedCustomerMeta } from "@/lib/newsletter-customer-meta";
 
 /**
- * POST /api/newsletter/subscribe -- Body {"email", "website"}.
+ * POST /api/newsletter/subscribe -- Body {"email", "website", "language", "quelle"}.
+ *
+ * "language" ("de" | "en") und "quelle" (shop-footer, shop-banner,
+ * shop-warenkorb, shop-kasse) zählen nur beim eigenen Newsletter-Dienst
+ * (NEWSLETTER_ANBIETER=uncuttv); Ghost kennt beides nicht.
  *
  * Löst bei Ghost die Bestätigungsmail aus (Double-Opt-in, lib/newsletter.ts).
  * Legt kein Mitglied mehr an und verschickt keine Willkommensmail; beides
@@ -67,13 +71,18 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => null)) as {
       email?: unknown;
       website?: unknown;
+      language?: unknown;
+      quelle?: unknown;
     } | null;
 
     if (typeof body?.website === "string" && body.website.trim() !== "") {
       return NextResponse.json({ success: true, pending: true });
     }
 
-    const outcome = await requestNewsletterSignup(body?.email, ip);
+    const outcome = await requestNewsletterSignup(body?.email, ip, {
+      sprache: body?.language === "en" ? "en" : "de",
+      quelle: newsletterQuelle(body?.quelle),
+    });
 
     if (outcome === "sent") {
       await markNewsletterSubscribedForLoggedInCustomer();
@@ -85,8 +94,18 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    if (outcome === "rate_limited") {
+      return NextResponse.json(
+        { success: false, error: "Zu viele Versuche. Bitte später noch einmal." },
+        { status: 429 }
+      );
+    }
     if (outcome === "not_configured") {
-      console.error("[Newsletter] GHOST_API_URL fehlt");
+      console.error(
+        newsletterAnbieter() === "uncuttv"
+          ? "[Newsletter] NEWSLETTER_WEBSITE_KEY fehlt"
+          : "[Newsletter] GHOST_API_URL fehlt"
+      );
     }
     return NextResponse.json(
       { success: false, error: "Anmeldung fehlgeschlagen." },

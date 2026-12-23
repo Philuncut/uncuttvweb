@@ -173,7 +173,7 @@ export default function MobileNewsletterBanner() {
         fetch('/api/newsletter/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email }),
+          body: JSON.stringify({ email: email, quelle: 'shop-banner' }),
         })
           .then(function(res) { return res.json(); })
           .then(function(data) {
