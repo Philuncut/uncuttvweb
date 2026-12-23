@@ -125,17 +125,37 @@ export default function DatenschutzPage() {
               zu neuen Produkten, Angeboten und Neuigkeiten. Sie können sich
               jederzeit über den Abmeldelink in jeder E-Mail abmelden.
             </p>
-            {/* ENTWURF -- ANWALT: Absatz zum Double-Opt-in neu (6. Oktober 2026). Derselbe Newsletter laeuft auf uncuttv.app und UncutTV Social; Versand ueber Ghost. */}
+            {/* ENTWURF -- ANWALT: Absaetze zum Newsletter neu (24. Dezember 2026): eigener Newsletter-Dienst (Hetzner, Supabase, Resend) statt Ghost. Derselbe Newsletter laeuft auf uncuttv.app und UncutTV Social. */}
             <p className="mt-2">
               Wir verwenden das Double-Opt-in-Verfahren: Nach der Eingabe Ihrer
               Adresse erhalten Sie eine E-Mail mit einem Bestätigungslink. Erst
-              wenn Sie diesen Link anklicken, wird Ihre Adresse in den
-              Verteiler aufgenommen; ohne Bestätigung wird nichts gespeichert
-              und kein Newsletter verschickt. Zum Nachweis der Einwilligung
+              wenn Sie die Anmeldung über diesen Link bestätigen, erhalten Sie
+              den Newsletter; bis dahin ist Ihre Adresse nur als offene
+              Anmeldung gespeichert. Zum Nachweis der Einwilligung
               protokollieren wir den Zeitpunkt der Anmeldung und der
-              Bestätigung. Den Versand übernimmt Ghost (Ghost Foundation,
-              Singapur); die Übermittlung erfolgt auf Grundlage der
-              Standardvertragsklauseln der EU-Kommission.
+              Bestätigung, die gekürzte IP-Adresse, die Browserkennung und die
+              Seite, über die Sie sich angemeldet haben.
+            </p>
+            <p className="mt-2">
+              Den Newsletter verwalten und versenden wir mit einem eigenen
+              Newsletter-Dienst der UncutTV GmbH. Er läuft auf einem Server bei
+              Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen,
+              Deutschland (Auftragsverarbeitung, Server in Deutschland); die
+              Liste der Abonnenten liegt in unserer Datenbank bei Supabase auf
+              Servern in der EU. Die E-Mails stellt Resend Inc., 2261 Market
+              Street #5039, San Francisco, CA 94114, USA, zu
+              (Auftragsverarbeitung). Resend verarbeitet dabei Ihre
+              E-Mail-Adresse und den Inhalt der Mail und meldet uns, wenn eine
+              Mail nicht zugestellt werden konnte. Die Übermittlung in die USA
+              erfolgt auf Grundlage der Standardvertragsklauseln der
+              EU-Kommission.
+            </p>
+            <p className="mt-2">
+              Wir messen nicht, ob Sie einen Newsletter öffnen. Klicks auf
+              Links im Newsletter zählen wir nur je Ausgabe und ohne Bezug zu
+              Ihrer Person. Nach der Abmeldung erhalten Sie keinen Newsletter
+              mehr; Ihre Adresse bleibt mit dem Zeitpunkt der Abmeldung
+              gesperrt gespeichert, damit sie nicht erneut angeschrieben wird.
             </p>
             <p className="mt-2">
               Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung).

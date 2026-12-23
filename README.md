@@ -1,5 +1,12 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Newsletter: Hinweis zum Branch `shop-2-0`
+
+Seit dem 24.12.2026 geht die Newsletter-Anmeldung nur noch an den eigenen Newsletter-Dienst
+(news.uncuttv.at, `NEWSLETTER_WEBSITE_KEY`). Der Ghost-Weg und `GHOST_API_URL` sind entfernt.
+Der Branch `shop-2-0` ist älter und kennt nur den Ghost-Weg: Er muss `main` mergen, bevor er live
+geht, sonst läuft die Newsletter-Anmeldung ins Leere.
+
 ## Anmeldung der Videoplattform gegen die Shop-Konten
 
 Die Videoplattform (Repo `uncuttv-videoplattform`) lässt Kunden sich mit
