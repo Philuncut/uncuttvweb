@@ -1,8 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { after, NextResponse } from "next/server";
-import { NEWSLETTER_LABEL } from "@/lib/newsletter";
 import { sendWelcomeEmail } from "@/lib/newsletter-welcome-mail";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
+
+/** Label, das Ghost Anmeldungen aus dem Shop gab. Die Route ist seit dem 24.12.2026 ohne Aufrufer. */
+const NEWSLETTER_LABEL = "shop-subscriber";
 
 /**
  * POST /api/newsletter/ghost-webhook -- Ghost ruft hier bei "member.added".

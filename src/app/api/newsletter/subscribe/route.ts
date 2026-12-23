@@ -1,29 +1,25 @@
 import { NextResponse } from "next/server";
 import { getCartPersistAuth } from "@/lib/cart-persist-auth";
-import { newsletterAnbieter, newsletterQuelle, requestNewsletterSignup } from "@/lib/newsletter";
+import { newsletterQuelle, requestNewsletterSignup } from "@/lib/newsletter";
 import { setNewsletterSubscribedCustomerMeta } from "@/lib/newsletter-customer-meta";
 
 /**
  * POST /api/newsletter/subscribe -- Body {"email", "website", "language", "quelle"}.
  *
  * "language" ("de" | "en") und "quelle" (shop-footer, shop-banner,
- * shop-warenkorb, shop-kasse) zählen nur beim eigenen Newsletter-Dienst
- * (NEWSLETTER_ANBIETER=uncuttv); Ghost kennt beides nicht.
+ * shop-warenkorb, shop-kasse) gehen an den eigenen Newsletter-Dienst
+ * (lib/newsletter.ts). Der verschickt die Bestätigungsmail (Double-Opt-in)
+ * und nach dem Klick die Willkommensmail.
  *
- * Löst bei Ghost die Bestätigungsmail aus (Double-Opt-in, lib/newsletter.ts).
- * Legt kein Mitglied mehr an und verschickt keine Willkommensmail; beides
- * passiert erst nach dem Klick auf den Bestätigungslink (Ghost bzw.
- * api/newsletter/ghost-webhook).
- *
- * Antwort: { success: true, pending: true } heißt "Bestätigungsmail ist
- * unterwegs". Die Aufrufer (Newsletter-Block, Handy-Banner, Warenkorb,
- * Kasse) lesen weiterhin "success". { success: false, error } sonst.
- * alreadySubscribed gibt es nicht mehr: für eine schon eingetragene Adresse
- * schickt Ghost eine Anmeldelink-Mail, ohne das zu verraten.
+ * Antwort: { success: true, pending: true, doubleOptIn: true } heißt
+ * "Bestätigungsmail ist unterwegs", nicht "angemeldet". Die Aufrufer
+ * (Newsletter-Block, Handy-Banner, Warenkorb, Kasse) lesen "success"; die
+ * Kasse zeigt wegen doubleOptIn "bitte bestätigen". { success: false, error }
+ * sonst. Ob es die Adresse schon gibt, verrät die Antwort nicht.
  *
  * "website" ist das Honeypot-Feld: unsichtbar im Formular, Menschen lassen
  * es leer. Steht etwas drin, tun wir so, als wäre alles gut, und rufen
- * Ghost gar nicht erst.
+ * den Dienst gar nicht erst.
  *
  * Grenze je IP: ein kleiner Zähler im Speicher der Instanz.
  */
@@ -45,8 +41,8 @@ function rateLimited(ip: string): boolean {
 /**
  * Angemeldete Kunden: Vermerk am WooCommerce-Konto, damit der Shop den
  * Newsletter-Hinweis nicht mehr zeigt. Er wird wie bisher beim Absenden
- * gesetzt, nicht erst nach der Bestätigung: der Webhook kennt nur die
- * Ghost-Adresse und kein WooCommerce-Konto.
+ * gesetzt, nicht erst nach der Bestätigung: der Newsletter-Dienst kennt
+ * nur die Adresse und kein WooCommerce-Konto.
  */
 async function markNewsletterSubscribedForLoggedInCustomer(): Promise<void> {
   try {
@@ -86,13 +82,9 @@ export async function POST(request: Request) {
 
     if (outcome === "sent") {
       await markNewsletterSubscribedForLoggedInCustomer();
-      // doubleOptIn: Beim eigenen Dienst ist die Adresse erst nach dem Klick in der Mail
-      // angemeldet. Die Kasse zeigt dann "bitte bestätigen" statt "angemeldet".
-      return NextResponse.json(
-        newsletterAnbieter() === "uncuttv"
-          ? { success: true, pending: true, doubleOptIn: true }
-          : { success: true, pending: true }
-      );
+      // doubleOptIn: Die Adresse ist erst nach dem Klick in der Mail angemeldet.
+      // Die Kasse zeigt dann "bitte bestätigen" statt "angemeldet".
+      return NextResponse.json({ success: true, pending: true, doubleOptIn: true });
     }
     if (outcome === "invalid") {
       return NextResponse.json(
@@ -107,11 +99,7 @@ export async function POST(request: Request) {
       );
     }
     if (outcome === "not_configured") {
-      console.error(
-        newsletterAnbieter() === "uncuttv"
-          ? "[Newsletter] NEWSLETTER_WEBSITE_KEY fehlt"
-          : "[Newsletter] GHOST_API_URL fehlt"
-      );
+      console.error("[Newsletter] NEWSLETTER_WEBSITE_KEY fehlt");
     }
     return NextResponse.json(
       { success: false, error: "Anmeldung fehlgeschlagen." },
