@@ -1386,6 +1386,8 @@ function CheckoutInner() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isWholesale, setIsWholesale] = useState(false);
   const [isNewsletterSubscribed, setIsNewsletterSubscribed] = useState(false);
+  // Eigener Newsletter-Dienst: Bestätigungsmail ist unterwegs, angemeldet ist man erst nach dem Klick.
+  const [newsletterConfirmPending, setNewsletterConfirmPending] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
   const [company, setCompany] = useState("");
   const [vat, setVat] = useState("");
@@ -4082,7 +4084,9 @@ function CheckoutInner() {
                       setNewsletter(false);
                       return;
                     }
-                    if (data.success) {
+                    if (data.success && data.doubleOptIn) {
+                      setNewsletterConfirmPending(true);
+                    } else if (data.success) {
                       setIsNewsletterSubscribed(true);
                     }
                   })
@@ -4122,6 +4126,11 @@ function CheckoutInner() {
                 </span>
                 {t("CHECKOUT_NEWSLETTER_OPTIN")}
               </Checkbox>
+              {newsletterConfirmPending && (
+                <p role="status" className="mt-2 text-xs text-white/70">
+                  {t("CHECKOUT_NEWSLETTER_CONFIRM")}
+                </p>
+              )}
             </div>
           )}
 

@@ -168,8 +168,8 @@ export default function Newsletter() {
             </p>
             <p className="mt-4 text-sm text-white/40">
               {language === "en"
-                ? "Your discount code follows right after you confirm."
-                : "Dein Rabattcode kommt direkt nach der Bestätigung."}
+                ? "After you confirm, you will get your 10% code by email (once per customer)."
+                : "Nach der Bestätigung bekommst du deinen 10-%-Code per Mail (einmal pro Kunde)."}
             </p>
           </div>
         );

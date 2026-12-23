@@ -170,10 +170,14 @@ export default function MobileNewsletterBanner() {
         }
         submitBtn.disabled = true;
         submitBtn.textContent = '...';
+        // Sprache der Seite, wie sie der Sprachumschalter speichert (LanguageContext).
+        function seitenSprache() {
+          try { return localStorage.getItem('uncuttv_language') === 'en' ? 'en' : 'de'; } catch (e) { return 'de'; }
+        }
         fetch('/api/newsletter/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email, quelle: 'shop-banner' }),
+          body: JSON.stringify({ email: email, language: seitenSprache(), quelle: 'shop-banner' }),
         })
           .then(function(res) { return res.json(); })
           .then(function(data) {

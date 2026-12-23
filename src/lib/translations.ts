@@ -366,6 +366,10 @@ const translations: Record<string, Record<string, string>> = {
     de: "— Newsletter abonnieren & persönlichen Rabattcode sofort erhalten",
     en: "— Subscribe to the newsletter & get your personal discount code instantly",
   },
+  CHECKOUT_NEWSLETTER_CONFIRM: {
+    de: "Fast geschafft, bitte bestätige deine E-Mail-Adresse.",
+    en: "Almost there, please confirm your email address.",
+  },
   CHECKOUT_NEWSLETTER_ALREADY: {
     de: "Du bist bereits für den Newsletter angemeldet.",
     en: "You are already subscribed to the newsletter.",

@@ -86,7 +86,13 @@ export async function POST(request: Request) {
 
     if (outcome === "sent") {
       await markNewsletterSubscribedForLoggedInCustomer();
-      return NextResponse.json({ success: true, pending: true });
+      // doubleOptIn: Beim eigenen Dienst ist die Adresse erst nach dem Klick in der Mail
+      // angemeldet. Die Kasse zeigt dann "bitte bestätigen" statt "angemeldet".
+      return NextResponse.json(
+        newsletterAnbieter() === "uncuttv"
+          ? { success: true, pending: true, doubleOptIn: true }
+          : { success: true, pending: true }
+      );
     }
     if (outcome === "invalid") {
       return NextResponse.json(
