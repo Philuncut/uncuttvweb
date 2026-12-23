@@ -153,7 +153,7 @@ export default function DatenschutzPage() {
               Wir messen nicht, ob Sie einen Newsletter öffnen. Klicks auf
               Links im Newsletter zählen wir nur je Ausgabe und ohne Bezug zu
               Ihrer Person. Nach der Abmeldung erhalten Sie keinen Newsletter
-              mehr. Gespeichert bleibt dann nur Ihre Adresse mit einem Sperrvermerk, damit wir Ihnen nicht erneut etwas zusenden (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse).
+              mehr. Den Nachweis Ihrer Einwilligung (Zeitpunkt und Weg der Anmeldung und Bestätigung) bewahren wir nach der Abmeldung drei Jahre lang auf, um sie bei Bedarf belegen zu können. Danach bleibt nur Ihre Adresse mit Sperrvermerk gespeichert, damit wir Ihnen nicht erneut etwas zusenden (Art. 6 Abs. 1 lit. f DSGVO).
             </p>
             <p className="mt-2">
               Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung).
