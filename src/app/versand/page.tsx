@@ -15,8 +15,9 @@ export const metadata = {
   title: "Versand & Lieferung — UNCUTTV",
 };
 
-// Preise stündlich neu aus den WooCommerce-Versandzonen.
-export const revalidate = 3600;
+// Die Seite entsteht alle zehn Minuten neu; die Zonen selbst merkt sich der Abruf eine
+// Stunde. So heilt eine Seite ohne Preise (Shop kurz nicht erreichbar) schnell aus.
+export const revalidate = 600;
 
 function Preis({ zeile }: { zeile: VersandZeile }) {
   return (

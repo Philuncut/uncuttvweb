@@ -97,7 +97,9 @@ function artenDerZone(zone: RohZone): { arten: Versandart[]; gratisAb: number | 
 export function baueVersandTabelle(
   zonen: RohZone[],
   landName: (code: string) => string = (c) =>
-    new Intl.DisplayNames(["de"], { type: "region" }).of(c) ?? c
+    new Intl.DisplayNames(["de"], { type: "region" }).of(c) ?? c,
+  /** Länder je Kontinent (WooCommerce-Kürzel, etwa AS), für Zonen über einen ganzen Kontinent. */
+  kontinente: Record<string, string[]> = {}
 ): VersandTabelle {
   const tabelle: VersandTabelle = { atDe: [], eu: [], weitere: [], restDerWelt: [] };
   const vergeben = new Set<string>();
@@ -114,6 +116,14 @@ export function baueVersandTabelle(
     const laender = zone.locations
       .filter((o) => o.type === "country")
       .map((o) => o.code.toUpperCase());
+
+    // Eine Kontinent-Zone gilt für alle ihre Länder, die keine frühere Zone haben.
+    // Spätere Zonen einzelner Länder dieses Kontinents greifen in der Kasse nie und
+    // erscheinen deshalb auch hier nicht.
+    for (const o of zone.locations) {
+      if (o.type !== "continent") continue;
+      for (const code of kontinente[o.code.toUpperCase()] ?? []) vergeben.add(code.toUpperCase());
+    }
 
     if (laender.length === 0) {
       // Kontinent oder Region: als Ganzes mit dem Namen der Zone zeigen.
@@ -138,6 +148,8 @@ export function baueVersandTabelle(
   return tabelle;
 }
 
+const GLEICHZEITIG = 3;
+
 /** Zonen frisch aus WooCommerce, eine Stunde gemerkt. Wirft, wenn der Shop nicht antwortet. */
 export async function ladeVersandTabelle(): Promise<VersandTabelle> {
   const { wooFetch } = await import("./woocommerce");
@@ -147,16 +159,38 @@ export async function ladeVersandTabelle(): Promise<VersandTabelle> {
     {},
     merken
   );
-  const roh = await Promise.all(
-    zonen.map(async (z): Promise<RohZone> => {
-      const [locations, methods] = await Promise.all([
-        z.id === 0
-          ? Promise.resolve([])
-          : wooFetch<RohZone["locations"]>(`/shipping/zones/${z.id}/locations`, {}, merken),
-        wooFetch<RohZone["methods"]>(`/shipping/zones/${z.id}/methods`, {}, merken),
-      ]);
-      return { id: z.id, name: z.name, order: z.order, locations, methods };
-    })
+  // Ein zweiter Versuch je Abruf, falls der Shop kurz nicht antwortet.
+  const hole = async <T>(pfad: string): Promise<T> => {
+    try {
+      return await wooFetch<T>(pfad, {}, merken);
+    } catch {
+      await new Promise((fertig) => setTimeout(fertig, 800));
+      return wooFetch<T>(pfad, {}, merken);
+    }
+  };
+  const ladeZone = async (z: { id: number; name: string; order: number }): Promise<RohZone> => {
+    const locations =
+      z.id === 0 ? [] : await hole<RohZone["locations"]>(`/shipping/zones/${z.id}/locations`);
+    const methods = await hole<RohZone["methods"]>(`/shipping/zones/${z.id}/methods`);
+    return { id: z.id, name: z.name, order: z.order, locations, methods };
+  };
+
+  // Höchstens drei Zonen zugleich: Bei über 40 Zonen weist der Shop sonst die
+  // gleichzeitigen Abrufe mit 503 ab, und die Seite stünde ohne Preise da.
+  const roh: RohZone[] = [];
+  for (let i = 0; i < zonen.length; i += GLEICHZEITIG) {
+    roh.push(...(await Promise.all(zonen.slice(i, i + GLEICHZEITIG).map(ladeZone))));
+  }
+
+  const kontinente: Record<string, string[]> = {};
+  const kuerzel = new Set(
+    roh.flatMap((z) => z.locations.filter((o) => o.type === "continent").map((o) => o.code.toUpperCase()))
   );
-  return baueVersandTabelle(roh);
+  for (const k of kuerzel) {
+    const daten = await hole<{ countries?: Array<{ code: string }> }>(
+      `/data/continents/${k.toLowerCase()}`
+    );
+    kontinente[k] = (daten.countries ?? []).map((c) => c.code);
+  }
+  return baueVersandTabelle(roh, undefined, kontinente);
 }

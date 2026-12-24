@@ -183,6 +183,14 @@ describe("Versandtabelle", () => {
     assert.equal(t.weitere.find((z) => z.code === "JP")?.arten[0].preis, null, "Formel statt Zahl");
   });
 
+  it("eine Kontinent-Zone verdeckt spätere Zonen ihrer Länder, wie in der Kasse", () => {
+    const mitKontinent = baueVersandTabelle(zonen, (c) => c, { AS: ["CY", "JP", "IN"] });
+    const codes = [...mitKontinent.eu, ...mitKontinent.weitere].map((z) => z.code ?? z.land);
+    assert.ok(codes.includes("CY"), "Zypern steht vor Asien und behält die eigene Zone");
+    assert.ok(codes.includes("Asien"));
+    assert.equal(codes.includes("JP"), false, "Japan steht hinter Asien: Es gilt der Asien-Preis");
+  });
+
   it("lässt gesperrte Länder, abgeschaltete Versandarten und die abgeschaltete Restzone weg", () => {
     const alle = [...t.atDe, ...t.eu, ...t.weitere].map((z) => z.code);
     assert.equal(alle.includes("US"), false);
