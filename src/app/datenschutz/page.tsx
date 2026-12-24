@@ -150,7 +150,7 @@ export default function DatenschutzPage() {
               EU-Kommission.
             </p>
             <p className="mt-2">
-              Wir messen nicht, ob Sie einen Newsletter öffnen. Klicks auf
+              Der Newsletter enthält ein Zählbild. Damit erfassen wir, ob und wann Sie eine Ausgabe geöffnet haben, zugeordnet zu Ihrer E-Mail-Adresse. So messen wir die Reichweite des Newsletters und erkennen Adressen, die ihn nicht mehr lesen. Diese Daten löschen wir bei der Abmeldung sofort und sonst nach 12 Monaten. Wenn Sie das nicht möchten, können Sie das Laden von Bildern in Ihrem Mailprogramm ausschalten oder sich abmelden. Klicks auf
               Links im Newsletter zählen wir nur je Ausgabe und ohne Bezug zu
               Ihrer Person. Nach der Abmeldung erhalten Sie keinen Newsletter
               mehr. Den Nachweis Ihrer Einwilligung (Zeitpunkt und Weg der Anmeldung und Bestätigung) bewahren wir nach der Abmeldung drei Jahre lang auf, um sie bei Bedarf belegen zu können. Danach bleibt nur Ihre Adresse mit Sperrvermerk gespeichert, damit wir Ihnen nicht erneut etwas zusenden (Art. 6 Abs. 1 lit. f DSGVO).
