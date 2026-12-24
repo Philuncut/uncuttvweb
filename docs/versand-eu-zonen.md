@@ -31,12 +31,18 @@ des Ziellands heraus (`src/lib/woo-vat-split.ts`). Kein Gratisversand in diesen 
 | 17,50 € | EE, LV, LT, RO, BG, IE, PT | neu festgelegt |
 | 20,40 € | GR, CY, MT | neu festgelegt |
 
+Geprüft am 24.12.2026 über die Versandkosten-Schnittstelle der Live-Seite (`/api/shipping-rate`) für
+HU, SE, SK, IT, RO, CY sowie AT, DE, CH, GB, JP (unverändert) und US (weiter gesperrt).
+
 Österreich und Deutschland sind unverändert: GLS, Post und „Kostenlose Lieferung über GLS“ ab 90 €
 Warenwert. Die Schwelle steht in den beiden Zonen (`min_amount`) und als
 `FREE_SHIPPING_THRESHOLD_EUR` in `src/lib/free-shipping-suggestion.ts`; beide Werte müssen gleich sein.
 
-Jede neue Zone enthält genau ein Land. Die Reihenfolge der Zonen spielt deshalb keine Rolle: Keine
-kann Österreich oder Deutschland überdecken.
+Jede neue Zone enthält genau ein Land, keine kann Österreich oder Deutschland überdecken. Die
+Reihenfolge zählt trotzdem an einer Stelle: WooCommerce nimmt die erste passende Zone, und die
+bestehende Zone „Asien“ (ganzer Kontinent, 24,39 €) deckt auch Zypern ab. Die Zone „Zypern“ steht
+deshalb auf Platz 3, direkt nach Österreich und Deutschland und vor „Asien“ (Platz 13). Stünde sie
+dahinter, bekäme Zypern den Asien-Preis. Die übrigen neuen Zonen stehen auf den Plätzen 51 bis 75.
 
 ## Steuersätze
 
