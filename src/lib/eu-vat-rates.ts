@@ -1,5 +1,8 @@
 /**
  * Standard-USt-Sätze EU (Verbrauchsteuer), als ganze Prozent bzw. FI mit 25,5.
+ * Geprüft am 24.12.2026 gegen die Liste der EU-Kommission (Your Europe, Stand 13.07.2026);
+ * dabei EE von 22 auf 24 und RO von 19 auf 21 gestellt. Die Sätze stehen auch in den
+ * WooCommerce-Steuertabellen (IDs unten) und müssen dort gleich sein.
  * Basis für B2C-Woo-Splits: Brutto bleibt AT-Katalogpreis, Steueranteil = Zielland.
  */
 
@@ -11,7 +14,7 @@ const EU_VAT_RATES_PERCENT: Record<string, number> = {
   CZ: 21,
   DE: 19,
   DK: 25,
-  EE: 22,
+  EE: 24,
   ES: 21,
   FI: 25.5,
   FR: 20,
@@ -27,7 +30,7 @@ const EU_VAT_RATES_PERCENT: Record<string, number> = {
   NL: 21,
   PL: 23,
   PT: 23,
-  RO: 19,
+  RO: 21,
   SE: 25,
   SI: 22,
   SK: 23,

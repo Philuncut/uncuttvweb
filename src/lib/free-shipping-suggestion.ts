@@ -1,5 +1,9 @@
-/** Woo free GLS threshold (DE/AT B2C) — keep in sync with WooCommerce zones. */
-export const FREE_SHIPPING_THRESHOLD_EUR = 100;
+/**
+ * Gratisversand mit GLS nur für AT und DE (B2C), ab 90 € Warenwert. Der Wert steht
+ * in den WooCommerce-Zonen Österreich und Deutschland (min_amount) und muss hier
+ * gleich sein. Die übrigen EU-Zonen haben keinen Gratisversand.
+ */
+export const FREE_SHIPPING_THRESHOLD_EUR = 90;
 
 export const SUGGESTION_COUNTRIES = new Set(["DE", "AT"]);
 
