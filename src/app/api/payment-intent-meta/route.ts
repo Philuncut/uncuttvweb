@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { RC_ABGELEHNT, reverseChargeBestaetigt } from "@/lib/rc-nachweis";
 import { stripe } from "@/lib/stripe";
 
 type Body = {
@@ -19,6 +20,10 @@ export async function POST(request: Request) {
     }
 
     const isRc = body.isReverseCharge === true;
+    // Auch hier gilt: Reverse Charge nur mit dem Nachweis aus der VIES-Prüfung.
+    if (isRc && !(await reverseChargeBestaetigt())) {
+      return NextResponse.json(RC_ABGELEHNT, { status: 403 });
+    }
 
     const existing = await stripe.paymentIntents.retrieve(id);
     const prev = existing.metadata ?? {};

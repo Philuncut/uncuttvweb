@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { createT } from "@/lib/translations";
 import { parsePrice } from "@/lib/parse-price";
 import { formatPrice } from "@/lib/format-price";
+import { PreisHinweis } from "@/components/PreisHinweis";
 import { FreeShippingTrigger } from "@/components/FreeShippingTrigger";
 import PreOrderMixedShippingBanner from "@/components/PreOrderMixedShippingBanner";
 import {
@@ -440,6 +441,7 @@ export default function CartDrawer() {
                 {formatPrice(totalPrice)}
               </span>
             </div>
+            {!isB2B && <PreisHinweis className="mt-1 text-right" />}
 
             {!isB2B && !isNewsletterSubscribed && (
               <div className="mt-4 border border-[#222] bg-[#0a0a0a] p-3">

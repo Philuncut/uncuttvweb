@@ -27,7 +27,7 @@ import {
 import { useCart } from "@/lib/CartContext";
 import { useRouter } from "next/navigation";
 import { createMetaEventId, trackInitiateCheckout } from "@/lib/meta-pixel";
-import { validateEuVatFormat } from "@/lib/vat-format";
+import { normalizeEuVat, validateEuVatFormat } from "@/lib/vat-format";
 import { isReverseChargeEligible } from "@/lib/reverse-charge";
 import { parsePrice, parseFixedDiscountEuros } from "@/lib/parse-price";
 import { formatPrice } from "@/lib/format-price";
@@ -1392,6 +1392,11 @@ function CheckoutInner() {
   const [company, setCompany] = useState("");
   const [vat, setVat] = useState("");
   const [vatFieldError, setVatFieldError] = useState("");
+  /** Ergebnis der VIES-Prüfung für genau diese UID (siehe /api/vat-check). */
+  const [viesPruefung, setViesPruefung] = useState<{
+    uid: string;
+    status: "laeuft" | "gueltig" | "ungueltig" | "nicht_erreichbar";
+  } | null>(null);
 
   useEffect(() => {
     if (initiateCheckoutTracked.current || items.length === 0) return;
@@ -2147,7 +2152,9 @@ function CheckoutInner() {
     t,
   ]);
 
-  const wholesaleReverseCharge = useMemo(
+  // Kommt Reverse Charge nach Land und UID-Format in Frage? Gewährt wird es erst,
+  // wenn VIES die UID bestätigt hat.
+  const rcKommtInFrage = useMemo(
     () =>
       isReverseChargeEligible({
         isWholesale,
@@ -2156,6 +2163,46 @@ function CheckoutInner() {
       }),
     [isWholesale, vat, country]
   );
+  const vatNorm = useMemo(() => normalizeEuVat(vat), [vat]);
+
+  useEffect(() => {
+    if (!rcKommtInFrage) {
+      setViesPruefung(null);
+      return;
+    }
+    let abgebrochen = false;
+    setViesPruefung({ uid: vatNorm, status: "laeuft" });
+    const timer = setTimeout(() => {
+      void (async () => {
+        let status: "gueltig" | "ungueltig" | "nicht_erreichbar" = "nicht_erreichbar";
+        try {
+          const res = await fetch("/api/vat-check", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ vat: vatNorm }),
+          });
+          const data = (await res.json()) as { status?: string };
+          if (data.status === "gueltig" || data.status === "ungueltig") {
+            status = data.status;
+          }
+        } catch {
+          status = "nicht_erreichbar";
+        }
+        if (!abgebrochen) setViesPruefung({ uid: vatNorm, status });
+      })();
+    }, 500);
+    return () => {
+      abgebrochen = true;
+      clearTimeout(timer);
+    };
+  }, [rcKommtInFrage, vatNorm]);
+
+  const viesStatus =
+    rcKommtInFrage && viesPruefung && viesPruefung.uid === vatNorm
+      ? viesPruefung.status
+      : null;
+  // Fällt VIES aus oder kennt es die UID nicht: kein Reverse Charge, Steuersatz des Landes.
+  const wholesaleReverseCharge = rcKommtInFrage && viesStatus === "gueltig";
 
   const piShippingReady = useMemo(() => {
     if (items.length === 0) return false;
@@ -2500,8 +2547,40 @@ function CheckoutInner() {
       isWholesale &&
       (!company.trim() ||
         !vat.trim() ||
-        !validateEuVatFormat(vat)),
-    [isWholesale, company, vat]
+        !validateEuVatFormat(vat) ||
+        // Solange die VIES-Prüfung läuft, steht der Steuerbetrag noch nicht fest.
+        (rcKommtInFrage && (viesStatus === null || viesStatus === "laeuft"))),
+    [isWholesale, company, vat, rcKommtInFrage, viesStatus]
+  );
+
+  const rechtshinweis = (
+    <p className="mb-3 mt-6 text-[11px] leading-relaxed text-white/50">
+      {t("CHECKOUT_RECHTSHINWEIS")
+        .split(/(\{\{widerruf\}\}|\{\{datenschutz\}\}|\{\{versand\}\})/)
+        .map((teil, i) => {
+          const ziel =
+            teil === "{{widerruf}}"
+              ? { href: "/rueckerstattung", text: t("LINK_WIDERRUF") }
+              : teil === "{{datenschutz}}"
+                ? { href: "/datenschutz", text: t("LINK_DATENSCHUTZ") }
+                : teil === "{{versand}}"
+                  ? { href: "/versand", text: t("LINK_VERSANDINFO") }
+                  : null;
+          return ziel ? (
+            <a
+              key={i}
+              href={ziel.href}
+              target="_blank"
+              rel="noopener"
+              className="text-white/80 underline hover:text-white"
+            >
+              {ziel.text}
+            </a>
+          ) : (
+            <span key={i}>{teil}</span>
+          );
+        })}
+    </p>
   );
 
   const showPreOrderMixedBanner = useMemo(
@@ -4053,6 +4132,20 @@ function CheckoutInner() {
                 {vatFieldError && (
                   <p className="mt-1 text-[10px] text-[#c0392b]">{vatFieldError}</p>
                 )}
+                {!vatFieldError && viesStatus === "laeuft" && (
+                  <p className="mt-1 text-[10px] text-white/50">{t("CHECKOUT_VIES_PRUEFT")}</p>
+                )}
+                {!vatFieldError && viesStatus === "gueltig" && (
+                  <p className="mt-1 text-[10px] text-white/60">{t("CHECKOUT_VIES_GUELTIG")}</p>
+                )}
+                {!vatFieldError && viesStatus === "ungueltig" && (
+                  <p className="mt-1 text-[10px] text-[#c0392b]">{t("CHECKOUT_VIES_UNGUELTIG")}</p>
+                )}
+                {!vatFieldError && viesStatus === "nicht_erreichbar" && (
+                  <p className="mt-1 text-[10px] text-[#c0392b]">
+                    {t("CHECKOUT_VIES_NICHT_ERREICHBAR")}
+                  </p>
+                )}
               </div>
             )}
           </section>
@@ -4246,6 +4339,7 @@ function CheckoutInner() {
 
               {paymentMethod === "paypal" && (
                 <div className="border border-[#333] bg-[#111] p-4">
+                  {rechtshinweis}
                   {process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID ? (
                     <PayPalButtonWrapper
                       totalPrice={totalPrice}
@@ -4426,6 +4520,9 @@ function CheckoutInner() {
           {error && (
             <p className="mt-4 text-sm text-[#c0392b]">{error}</p>
           )}
+
+          {/* Hinweis auf Widerruf, Datenschutz und Versand, direkt über dem Kaufknopf */}
+          {paymentMethod !== "paypal" && rechtshinweis}
 
           {/* Submit — hide for PayPal (it has its own button) */}
           {paymentMethod !== "paypal" && (

@@ -7,6 +7,7 @@
  *
  * Usage: npx tsx src/scripts/send-test-order-mail.ts [--dry-run]
  *   --dry-run          schreibt nur HTML-Dateien nach ./tmp-mail-preview/, sendet nichts
+ *   --widerruf         nur die Sofortzahlungs-Mail, mit Muster-Widerrufsformular als PDF-Anhang
  *   TEST_MAIL_TO=...   anderer Empfänger (Standard: office@uncuttv.at)
  *
  * Requires .env.local with RESEND_API_KEY.
@@ -35,7 +36,8 @@ function loadEnvFile(filename: string): void {
   }
 }
 
-loadEnvFile(".env.local");
+// ENV_DATEI: anderer Ort der .env.local, etwa wenn das Skript aus einem Worktree läuft.
+loadEnvFile(process.env.ENV_DATEI || ".env.local");
 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
@@ -72,7 +74,8 @@ async function main() {
     shipping_lines: [{ method_title: "Post AT", total: "5.00" }],
   };
 
-  const mails = [
+  const nurWiderruf = process.argv.includes("--widerruf");
+  const alleMails = [
     {
       from: CUSTOMER_FROM,
       subject:
@@ -136,6 +139,15 @@ async function main() {
     },
   ];
 
+  const mails = nurWiderruf
+    ? alleMails.slice(0, 1).map((m) => ({
+        ...m,
+        subject: "[TEST Widerruf] Deine UncutTV-Bestellung #TEST-999999 ist eingegangen",
+      }))
+    : alleMails;
+  const { baueWiderrufsformularPdf } = await import("@/lib/widerrufsformular-pdf");
+  const { MUSTER_FORMULAR_PDF_NAME } = await import("@/lib/widerruf-text");
+
   if (dryRun) {
     const dir = resolve(process.cwd(), "tmp-mail-preview");
     mkdirSync(dir, { recursive: true });
@@ -159,12 +171,20 @@ async function main() {
       to,
       subject: m.subject,
       html: m.html,
+      ...(nurWiderruf
+        ? {
+            attachments: [
+              { filename: MUSTER_FORMULAR_PDF_NAME, content: baueWiderrufsformularPdf() },
+            ],
+          }
+        : {}),
     });
     if (result.error) {
       console.error("FEHLER", m.subject, result.error);
       process.exitCode = 1;
     } else {
-      console.log("gesendet", m.subject, "->", to, "id", result.data?.id);
+      // Empfänger nur gekürzt ins Protokoll.
+      console.log("gesendet", m.subject, "->", to.replace(/^(.).*(@.*)$/, "$1***$2"), "id", result.data?.id);
     }
   }
 }

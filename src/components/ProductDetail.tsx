@@ -18,6 +18,7 @@ import type { ProductVariant, WooProduct } from "@/lib/types";
 import ProductGallery from "@/components/ProductGallery";
 import AddToCartButton from "@/components/AddToCartButton";
 import { formatPrice } from "@/lib/format-price";
+import { PreisHinweis } from "@/components/PreisHinweis";
 import { parsePrice } from "@/lib/parse-price";
 import { trackViewContent } from "@/lib/meta-pixel";
 import {
@@ -351,6 +352,7 @@ export default function ProductDetail({
                 {formatPrice(parsePrice(preis.price))}
               </span>
             </div>
+            <PreisHinweis className="mt-1" />
           </div>
 
           {/* Stock badges */}
@@ -572,6 +574,7 @@ export default function ProductDetail({
                         <>{formatPrice(parsePrice(rp.price))}</>
                       )}
                     </p>
+                    <PreisHinweis inLink className="mt-0.5" />
                   </div>
                 </Link>
               );

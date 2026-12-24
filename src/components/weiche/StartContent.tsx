@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
 import { createT } from "@/lib/translations";
 import { formatPrice } from "@/lib/format-price";
+import { PreisHinweis } from "@/components/PreisHinweis";
 import type { ShopListProduct } from "@/lib/types";
 import { istVorverkauf } from "@/lib/shop-sections";
 
@@ -114,7 +115,10 @@ export default function StartContent({ products }: { products: ShopListProduct[]
                       {p.name}
                     </h3>
                     {Number.isFinite(preis) && preis > 0 && (
-                      <p className="mt-1 text-sm text-white/60">{formatPrice(preis)}</p>
+                      <>
+                        <p className="mt-1 text-sm text-white/60">{formatPrice(preis)}</p>
+                        <PreisHinweis inLink className="mt-0.5" />
+                      </>
                     )}
                   </div>
                 </Link>

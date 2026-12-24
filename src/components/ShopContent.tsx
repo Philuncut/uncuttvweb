@@ -22,6 +22,7 @@ import {
   translateCategoryName,
 } from "@/lib/translations";
 import { formatPrice } from "@/lib/format-price";
+import { PreisHinweis } from "@/components/PreisHinweis";
 import { parsePrice } from "@/lib/parse-price";
 import { ProductCardQuickAdd } from "@/components/ProductCardQuickAdd";
 import { loadAuthSession } from "@/lib/session-client";
@@ -261,6 +262,7 @@ function ProductCard({
           )}
           {formatPrice(parsePrice(preis.price))}
         </p>
+        <PreisHinweis inLink className="mt-0.5" />
       </div>
     </Link>
   );

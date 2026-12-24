@@ -66,3 +66,18 @@ diese IDs. Ändert ein Land seinen Satz, sind beide Stellen anzupassen: die Zahl
 
 Die Zonen der betroffenen Länder in WooCommerce löschen (Einstellungen → Versand). Steuertabellen und
 die Länderlisten im Code bleiben dabei unberührt, siehe Abschnitt 7 der Diagnose.
+
+## Rechtliche Angaben im Shop (25.12.2026)
+
+- Preishinweis „inkl. MwSt., zzgl. Versand“ an jedem Preis: `src/components/PreisHinweis.tsx`.
+- Versandseite `/versand`: liest die Zonen aus WooCommerce (`src/lib/versand-info.ts`); dort stehen
+  auch die Lieferzeiten (AT/DE 2–4 Werktage, EU 4–8 Werktage, bestätigt am 25.12.2026).
+- Widerruf: Es gilt nur der Text in `src/lib/widerruf-text.ts`. Die Seite `/rueckerstattung` und die
+  Bestellbestätigung lesen ihn von dort. Muster-Formular: `/widerrufsformular` und
+  `/muster-widerrufsformular.pdf`; das PDF hängt an der Bestätigung für Verbraucher.
+- Reverse Charge: UID-Format für alle 27 EU-Länder, Prüfung über VIES (`src/lib/vies.ts`), signierter
+  Nachweis für den Server (`src/lib/rc-nachweis.ts`, Umgebungswert `RC_NACHWEIS_SECRET`). Fällt VIES
+  aus oder fehlt der Wert, gilt der Steuersatz des Lieferlands.
+- `/agb` ist ein leerer Platzhalter, nirgends verlinkt.
+
+Offen: geprüfte englische Fassung der Widerrufsbelehrung (englische Mails tragen die deutsche), AGB-Text.

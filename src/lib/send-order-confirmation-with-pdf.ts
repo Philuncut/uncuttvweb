@@ -1,3 +1,5 @@
+import { MUSTER_FORMULAR_PDF_NAME } from "@/lib/widerruf-text";
+import { baueWiderrufsformularPdf } from "@/lib/widerrufsformular-pdf";
 import { Resend } from "resend";
 import { getTranslation } from "@/lib/translations";
 import {
@@ -133,14 +135,18 @@ export async function sendOrderConfirmationWithPdf(
       html: buildCustomerHtml(order, orderId, options, !!pdf, isWholesale),
     };
 
+    const anhaenge: Array<{ filename: string; content: Buffer }> = [];
     if (pdf) {
-      customerPayload.attachments = [
-        {
-          filename: pdf.filename,
-          content: Buffer.from(pdf.buffer),
-        },
-      ];
+      anhaenge.push({ filename: pdf.filename, content: Buffer.from(pdf.buffer) });
     }
+    // Verbraucher bekommen das Muster-Widerrufsformular als PDF mit der Bestätigung.
+    if (!isWholesale) {
+      anhaenge.push({
+        filename: MUSTER_FORMULAR_PDF_NAME,
+        content: baueWiderrufsformularPdf(),
+      });
+    }
+    if (anhaenge.length > 0) customerPayload.attachments = anhaenge;
 
     const customerResult = await resend.emails.send(customerPayload);
 

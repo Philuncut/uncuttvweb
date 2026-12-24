@@ -22,6 +22,8 @@ const STATIC_PAGES: Array<{
   { path: "/impressum", priority: 0.3, changeFrequency: "monthly" },
   { path: "/datenschutz", priority: 0.3, changeFrequency: "monthly" },
   { path: "/rueckerstattung", priority: 0.3, changeFrequency: "monthly" },
+  { path: "/versand", priority: 0.3, changeFrequency: "monthly" },
+  { path: "/widerrufsformular", priority: 0.3, changeFrequency: "monthly" },
   { path: "/kontakt", priority: 0.3, changeFrequency: "monthly" },
 ];
 

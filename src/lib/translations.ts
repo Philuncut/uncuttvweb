@@ -448,6 +448,31 @@ const translations: Record<string, Record<string, string>> = {
     de: "UID ist erforderlich.",
     en: "VAT ID is required.",
   },
+  CHECKOUT_VIES_PRUEFT: {
+    de: "UID wird über VIES geprüft…",
+    en: "Checking VAT ID with VIES…",
+  },
+  CHECKOUT_VIES_GUELTIG: {
+    de: "UID über VIES bestätigt. Die Lieferung erfolgt ohne Umsatzsteuer (Reverse Charge).",
+    en: "VAT ID confirmed by VIES. Delivery is without VAT (reverse charge).",
+  },
+  CHECKOUT_VIES_UNGUELTIG: {
+    de: "Die UID ist laut VIES nicht gültig. Die Bestellung wird mit der Umsatzsteuer des Lieferlands berechnet.",
+    en: "VIES does not confirm this VAT ID. The order is charged with the VAT of the delivery country.",
+  },
+  CHECKOUT_VIES_NICHT_ERREICHBAR: {
+    de: "Die UID-Prüfung über VIES ist gerade nicht erreichbar. Die Bestellung wird mit der Umsatzsteuer des Lieferlands berechnet. Für Reverse Charge bitte später erneut versuchen.",
+    en: "The VIES check is currently unavailable. The order is charged with the VAT of the delivery country. For reverse charge, please try again later.",
+  },
+  CHECKOUT_RECHTSHINWEIS: {
+    de: "Bitte beachte vor dem Kauf unsere {{widerruf}}, die {{datenschutz}} und die {{versand}}.",
+    en: "Before you buy, please note our {{widerruf}}, the {{datenschutz}} and the {{versand}}.",
+  },
+  LINK_WIDERRUF: { de: "Widerrufsbelehrung", en: "cancellation policy" },
+  LINK_DATENSCHUTZ: { de: "Datenschutzerklärung", en: "privacy policy" },
+  LINK_VERSANDINFO: { de: "Versandinformationen", en: "shipping information" },
+  PREIS_HINWEIS_STEUER: { de: "inkl. MwSt., zzgl.", en: "incl. VAT, plus" },
+  PREIS_HINWEIS_VERSAND: { de: "Versand", en: "shipping" },
   CHECKOUT_ERROR_SHIPPING_BLOCKED: {
     de: "Versand: Bitte warten oder Lieferland prüfen — Bestellung noch nicht möglich.",
     en: "Shipping: please wait or check delivery country — order not possible yet.",

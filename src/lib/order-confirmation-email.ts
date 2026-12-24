@@ -13,6 +13,11 @@ import { formatPrice } from "@/lib/format-price";
 import { parsePrice } from "@/lib/parse-price";
 import { stripe } from "@/lib/stripe";
 import { wooFetch } from "@/lib/woocommerce";
+import {
+  MUSTER_FORMULAR_PFAD,
+  UNTERNEHMEN,
+  WIDERRUFSBELEHRUNG,
+} from "@/lib/widerruf-text";
 
 export const CONFIRMATION_EMAIL_META_KEY = "_uncuttv_confirmation_email_sent";
 export const PDF_PENDING_META_KEY = "_uncuttv_pdf_pending";
@@ -25,6 +30,7 @@ const BANK_CUSTOMER_FROM = "UncutTV <office@uncuttv.at>";
 const OFFICE_FROM = "UncutTV System <noreply@uncuttv.at>";
 const OFFICE_TO = "office@uncuttv.at";
 const SHOP_KONTO_URL = "https://uncuttv.at/konto";
+const SITE_BASIS = "https://uncuttv.at";
 
 export { CUSTOMER_FROM, BANK_CUSTOMER_FROM, OFFICE_FROM, OFFICE_TO };
 
@@ -427,6 +433,38 @@ export function buildStreamingBannerHtml(locale: StreamingBannerLocale): string 
       </table>`;
 }
 
+/**
+ * Widerrufsbelehrung für die Bestellbestätigung an Verbraucher: der Text von
+ * /rueckerstattung (Abschnitte 1 bis 4) und der Verweis auf das Muster-Formular,
+ * das als PDF anhängt. Händlerbestellungen bekommen den Block nicht.
+ */
+export function buildWiderrufMailHtml(): string {
+  const mail = `<a href="mailto:${UNTERNEHMEN.email}" style="color:#c0392b;">${UNTERNEHMEN.email}</a>`;
+  const abschnitte = WIDERRUFSBELEHRUNG.map((abschnitt) => {
+    const absaetze = abschnitt.absaetze
+      .map(
+        (text) =>
+          `<p style="font-size:12px;line-height:1.6;color:#aaa;margin:0 0 8px;">${escapeHtml(text)
+            .replace(/\n/g, "<br/>")
+            .replace(/\{mail\}/g, mail)}</p>`
+      )
+      .join("");
+    return `<p style="font-size:12px;color:#fff;font-weight:bold;margin:14px 0 6px;">${escapeHtml(
+      abschnitt.titel
+    )}</p>${absaetze}`;
+  }).join("");
+
+  return `
+      <hr style="border:none;border-top:1px solid #222;margin:24px 0;" />
+      <h3 style="font-size:14px;color:#888;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 4px;">Widerrufsbelehrung</h3>
+      ${abschnitte}
+      <p style="font-size:12px;line-height:1.6;color:#aaa;margin:14px 0 0;">
+        Das Muster-Widerrufsformular liegt dieser E-Mail als PDF bei. Du findest es auch unter
+        <a href="${SITE_BASIS}${MUSTER_FORMULAR_PFAD}" style="color:#c0392b;">${SITE_BASIS.replace("https://", "")}${MUSTER_FORMULAR_PFAD}</a>.
+      </p>
+  `;
+}
+
 export function buildCustomerEmailHtml(
   order: OrderConfirmationWooOrder,
   opts: { pdfAttached: boolean; orderId: number; isWholesale: boolean }
@@ -540,6 +578,8 @@ export function buildCustomerEmailHtml(
          style="display:block;margin:32px 0 16px;padding:14px 24px;background:#c0392b;color:#fff;text-align:center;text-decoration:none;font-size:14px;font-weight:bold;letter-spacing:0.1em;">
         BESTELLVERLAUF ANSEHEN →
       </a>
+
+      ${opts.isWholesale === false ? buildWiderrufMailHtml() : ""}
 
       <hr style="border:none;border-top:1px solid #222;margin:24px 0;" />
 
@@ -765,6 +805,8 @@ export function buildBankTransferEmailHtml(
       ${isWholesale === false ? buildStreamingBannerHtml(locale) : ""}
 
       ${invoiceNote}
+
+      ${isWholesale === false ? buildWiderrufMailHtml() : ""}
 
       <hr style="border:none;border-top:1px solid #222;margin:24px 0;" />
 

@@ -81,6 +81,14 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  href="/versand"
+                  className="transition-colors hover:text-white/70"
+                >
+                  Versand &amp; Lieferung
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/rueckerstattung"
                   className="transition-colors hover:text-white/70"
                 >

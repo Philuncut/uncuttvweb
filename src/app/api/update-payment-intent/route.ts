@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { RC_ABGELEHNT, reverseChargeBestaetigt } from "@/lib/rc-nachweis";
 import { isCountryBlocked } from "@/lib/blocked-countries";
 import { isWholesaleCountryAllowed } from "@/lib/wholesale-allowed-countries";
 import { stripe } from "@/lib/stripe";
@@ -96,6 +97,15 @@ export async function POST(request: Request) {
           { status: 403 }
         );
       }
+    }
+
+    // Reverse Charge nur mit Nachweis: VIES hat die UID bestätigt, und sie passt
+    // zum Lieferland. Dem Kennzeichen aus dem Browser allein wird nicht geglaubt.
+    if (
+      isReverseCharge === true &&
+      !(await reverseChargeBestaetigt(resolvedCountry))
+    ) {
+      return NextResponse.json(RC_ABGELEHNT, { status: 403 });
     }
 
     if (!rawItems || rawItems.length === 0) {
