@@ -59,3 +59,6 @@ tmp-mail-preview/
 
 # Lokale Startkonfiguration der Claude-App
 .claude/launch.json
+
+# Zugangsdaten gehoeren nie ins Repo
+API Woocommerce.txt
